@@ -1,0 +1,8 @@
+[Unit]
+Description=Backup local AI workflow state to G drive
+Documentation=https://github.com/valo/ai-workstation-infra
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/valentin/workspace/ai-workstation-infra
+ExecStart=/home/valentin/workspace/ai-workstation-infra/scripts/backup.sh

@@ -1,0 +1,68 @@
+name: ai-workstation
+
+# This Compose file reconstructs the local Multica + Hindsight service shape
+# inferred from the running Docker containers. Decrypt env files first:
+#   ./scripts/decrypt-secrets.sh
+
+services:
+  multica-postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    container_name: multica-postgres-1
+    env_file:
+      - ../runtime/secrets/env/multica-postgres.env
+    volumes:
+      - multica_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  multica-backend:
+    image: ghcr.io/multica-ai/multica-backend:latest
+    restart: unless-stopped
+    container_name: multica-backend-1
+    depends_on:
+      multica-postgres:
+        condition: service_healthy
+    env_file:
+      - ../runtime/secrets/env/multica-backend.env
+    volumes:
+      - multica_backend_uploads:/app/data/uploads
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  multica-frontend:
+    image: ghcr.io/multica-ai/multica-web:latest
+    restart: unless-stopped
+    container_name: multica-frontend-1
+    depends_on:
+      - multica-backend
+    env_file:
+      - ../runtime/secrets/env/multica-frontend.env
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    restart: unless-stopped
+    container_name: hindsight
+    env_file:
+      - ../runtime/secrets/env/hindsight.env
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+
+volumes:
+  multica_pgdata:
+    external: true
+    name: multica_pgdata
+  multica_backend_uploads:
+    external: true
+    name: multica_backend_uploads
+  hindsight-data:
+    external: true
+    name: hindsight-data
