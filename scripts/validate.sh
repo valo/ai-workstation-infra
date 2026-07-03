@@ -41,6 +41,29 @@ print('validation ok')
 PY
 
 if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  # The committed Compose file references runtime/secrets/env/*.env, which are
+  # intentionally gitignored plaintext outputs from decrypt-secrets.sh. CI cannot
+  # decrypt them, so create empty placeholders only for config rendering.
+  PLACEHOLDER_ENV_DIR="$ROOT/runtime/secrets/env"
+  CREATED_PLACEHOLDERS=()
+  mkdir -p "$PLACEHOLDER_ENV_DIR"
+  for env_file in \
+    multica-postgres.env \
+    multica-backend.env \
+    multica-frontend.env \
+    hindsight.env; do
+    path="$PLACEHOLDER_ENV_DIR/$env_file"
+    if [ ! -e "$path" ]; then
+      : > "$path"
+      CREATED_PLACEHOLDERS+=("$path")
+    fi
+  done
+  cleanup_placeholders() {
+    if [ "${#CREATED_PLACEHOLDERS[@]}" -gt 0 ]; then
+      rm -f "${CREATED_PLACEHOLDERS[@]}"
+    fi
+  }
+  trap cleanup_placeholders EXIT
   docker compose -f compose/docker-compose.yml --env-file compose/.env.example config >/dev/null
 else
   echo "Skipping docker compose config: docker compose not available"
