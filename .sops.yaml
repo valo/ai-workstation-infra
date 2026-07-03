@@ -1,0 +1,3 @@
+creation_rules:
+  - path_regex: secrets/.*\.sops\.(yaml|yml|json|env)$
+    age: "age1cn3uwnrax9m57wule43lp0t4dcx4ua8ae5tsm3avz25sp37us3ysl9ee6x"

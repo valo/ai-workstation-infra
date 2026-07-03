@@ -1,0 +1,33 @@
+# Local decrypted secrets and runtime state
+runtime/
+.env
+*.env
+!.env.example
+
+# Backups / restores
+backups/
+restore-work/
+*.tar
+*.sql
+*.dump
+*.bak
+
+# Databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+logs/
+
+# Python/shell/editor
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+
+# Keep encrypted SOPS files
+!secrets/*.sops.*
